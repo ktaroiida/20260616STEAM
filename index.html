@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>芳香族化合物反応系統図</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <header class="no-print">
+        <h1>Organic Chemistry Master Map</h1>
+        <button onclick="window.print()" class="print-btn">📄 A4横プリントとして出力</button>
+    </header>
+
+    <section class="print-page landscape">
+        <div class="ws-header">
+            <div class="ws-subject">化学（有機化学）</div>
+            <div class="ws-title-lg">おもな芳香族化合物の反応系統図</div>
+        </div>
+
+        <div class="map-area">
+            <!--
+        設計: A+C (化合物Symbol × グリッド配置)
+        グリッド: cx=80+col*185, cy=90+row*175
+        安全マージン: 上=80px, 下=60px, 左右=65px
+        コリドー: 垂直=35px, 水平=55px
+      -->
+            <svg viewBox="0 -100 1400 1050" class="main-map-svg">
+                <defs>
+                    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0,10 3.5,0 7" fill="#222" />
+                    </marker>
+
+                    <!-- 不変のベンゼン環 (BENZENE_DESIGN_SYSTEM.md準拠) -->
+                    <symbol id="bv" viewBox="0 0 100 100">
+                        <polygon points="50,10 84.64,30 84.64,70 50,90 15.36,70 15.36,30" fill="none" stroke="#222"
+                            stroke-width="2.5" />
+                        <line x1="76.64" y1="37" x2="76.64" y2="63" stroke="#222" stroke-width="2.5" />
+                        <line x1="47.94" y1="79.57" x2="25.42" y2="66.57" stroke="#222" stroke-width="2.5" />
+                        <line x1="25.42" y1="33.43" x2="47.94" y2="20.43" stroke="#222" stroke-width="2.5" />
+                    </symbol>
+
+                    <!-- ===== 化合物ライブラリ (案A) =====
+               中心(0,0)基準, overflow="visible"
+               benzeneリング: x=-40,y=-40,w=80,h=80
+               官能基テキスト: y=-61(標準 14px), 複雑=12px
+               化合物名: y=50(11px), 長名=10px       -->
+
+                    <symbol id="m-bz" overflow="visible">
+                        <!-- 薄い赤い四角 -->
+                        <rect x="-55" y="-55" width="110" height="125" fill="#fff0f0" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="bold">ベンゼン</text>
+                    </symbol>
+
+                    <symbol id="m-cumene" overflow="visible">
+                        <rect x="-55" y="-105" width="110" height="175" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <!-- 環から中心Cへの結合 -->
+                        <line x1="0" y1="-40" x2="0" y2="-54" stroke="#222" stroke-width="2" />
+                        <!-- 分岐の中心 C -->
+                        <text x="0" y="-57" text-anchor="middle" font-size="12" font-weight="bold">C</text>
+                        <!-- H 上方向 -->
+                        <line x1="0" y1="-65" x2="0" y2="-75" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-78" text-anchor="middle" font-size="12" font-weight="bold">H</text>
+                        <!-- 左上 H₃C -->
+                        <line x1="-6" y1="-62" x2="-16" y2="-72" stroke="#222" stroke-width="2" />
+                        <text x="-19" y="-69" text-anchor="end" font-size="12" font-weight="bold">H₃C</text>
+                        <!-- 右上 CH₃ -->
+                        <line x1="6" y1="-62" x2="16" y2="-72" stroke="#222" stroke-width="2" />
+                        <text x="19" y="-69" text-anchor="start" font-size="12" font-weight="bold">CH₃</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">クメン</text>
+                    </symbol>
+
+                    <symbol id="m-nitro" overflow="visible">
+                        <rect x="-55" y="-75" width="110" height="145" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">NO₂</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">ニトロベンゼン</text>
+                    </symbol>
+
+                    <symbol id="m-chloro" overflow="visible">
+                        <rect x="-55" y="-75" width="110" height="145" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">Cl</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">クロロベンゼン</text>
+                    </symbol>
+
+                    <symbol id="m-phenol" overflow="visible">
+                        <!-- 薄い青い四角 -->
+                        <rect x="-55" y="-75" width="110" height="145" fill="#f0f8ff" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">OH</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="bold">フェノール</text>
+                    </symbol>
+
+                    <symbol id="m-picric" overflow="visible">
+                        <rect x="-80" y="-75" width="160" height="165" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="13" font-weight="bold">OH</text>
+                        <line x1="-32" y1="-24" x2="-52" y2="-38" stroke="#222" stroke-width="1.8" />
+                        <text x="-55" y="-34" text-anchor="end" font-size="13" font-weight="bold">O₂N</text>
+                        <line x1="32" y1="-24" x2="52" y2="-38" stroke="#222" stroke-width="1.8" />
+                        <text x="55" y="-34" text-anchor="start" font-size="13" font-weight="bold">NO₂</text>
+                        <line x1="0" y1="40" x2="0" y2="55" stroke="#222" stroke-width="1.8" />
+                        <text x="0" y="65" text-anchor="middle" font-size="13" font-weight="bold">NO₂</text>
+                        <text x="0" y="82" text-anchor="middle" font-size="11">ピクリン酸</text>
+                    </symbol>
+
+                    <symbol id="m-sulfonic" overflow="visible">
+                        <rect x="-55" y="-75" width="110" height="145" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">SO₃H</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">ベンゼンスルホン酸</text>
+                    </symbol>
+
+                    <symbol id="m-aniline" overflow="visible">
+                        <!-- 薄い青い四角 -->
+                        <rect x="-55" y="-75" width="110" height="145" fill="#f0f8ff" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">NH₂</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="bold">アニリン</text>
+                    </symbol>
+
+                    <symbol id="m-acetanilide" overflow="visible">
+                        <rect x="-60" y="-75" width="120" height="145" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="12" font-weight="bold">NHCOCH₃</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">アセトアニリド</text>
+                    </symbol>
+
+                    <symbol id="m-diazonium" overflow="visible">
+                        <rect x="-55" y="-75" width="110" height="155" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="13" font-weight="bold">N₂Cl</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">塩化ベンゼン</text>
+                        <text x="0" y="59" text-anchor="middle" font-size="11">ジアゾニウム</text>
+                    </symbol>
+
+                    <symbol id="m-phenoxide" overflow="visible">
+                        <rect x="-65" y="-75" width="130" height="155" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">ONa</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">ナトリウム</text>
+                        <text x="0" y="59" text-anchor="middle" font-size="11">フェノキシド</text>
+                    </symbol>
+
+                    <!-- サリチル酸ナトリウム: ONa + 隣接COONa -->
+                    <symbol id="m-salicylate-na" overflow="visible">
+                        <rect x="-85" y="-80" width="215" height="165" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="13" font-weight="bold">ONa</text>
+                        <line x1="32" y1="-24" x2="52" y2="-42" stroke="#222" stroke-width="1.8" />
+                        <text x="55" y="-39" text-anchor="start" font-size="13" font-weight="bold">COONa</text>
+                        <text x="22" y="60" text-anchor="middle" font-size="11">サリチル酸ナトリウム</text>
+                    </symbol>
+
+                    <!-- サリチル酸: OH + 隣接COOH -->
+                    <symbol id="m-salicylic" overflow="visible">
+                        <!-- 薄い青い四角 -->
+                        <rect x="-55" y="-75" width="145" height="145" fill="#f0f8ff" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">OH</text>
+                        <line x1="32" y1="-24" x2="50" y2="-40" stroke="#222" stroke-width="1.8" />
+                        <text x="53" y="-37" text-anchor="start" font-size="11" font-weight="bold">COOH</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="bold">サリチル酸</text>
+                    </symbol>
+
+                    <!-- アセチルサリチル酸: OCOCH₃ + 隣接COOH -->
+                    <symbol id="m-aspirin" overflow="visible">
+                        <rect x="-55" y="-75" width="145" height="145" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="12" font-weight="bold">OCOCH₃</text>
+                        <line x1="32" y1="-24" x2="50" y2="-40" stroke="#222" stroke-width="1.8" />
+                        <text x="53" y="-37" text-anchor="start" font-size="11" font-weight="bold">COOH</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">アセチルサリチル酸</text>
+                    </symbol>
+
+                    <!-- サリチル酸メチル: OH + 隣接COOCH₃ -->
+                    <symbol id="m-salicylic-me" overflow="visible">
+                        <rect x="-70" y="-80" width="200" height="165" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <line x1="0" y1="-40" x2="0" y2="-55" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-62" text-anchor="middle" font-size="14" font-weight="bold">OH</text>
+                        <line x1="32" y1="-24" x2="56" y2="-46" stroke="#222" stroke-width="1.8" />
+                        <text x="59" y="-43" text-anchor="start" font-size="11" font-weight="bold">COOCH₃</text>
+                        <text x="30" y="60" text-anchor="middle" font-size="11">サリチル酸メチル</text>
+                    </symbol>
+
+                    <!-- p-フェニルアゾフェノール: 2環の真ん中にN=N -->
+                    <!-- 左環: x=-115...-35, 右環: x=35...115 -->
+                    <!-- 左環右端: -115+(84.64/100)*80=-47, 右環左端: 35+(15.36/100)*80=47 -->
+                    <!-- N=Nはギャップ(-47...47)の中心x=0に配置 -->
+                    <symbol id="m-azo" overflow="visible">
+                        <rect x="-135" y="-75" width="275" height="150" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-115" y="-40" width="80" height="80" />
+                        <use href="#bv" x="35" y="-40" width="80" height="80" />
+                        <line x1="-47" y1="0" x2="-16" y2="0" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-4" text-anchor="middle" font-size="11" font-weight="bold">N=N</text>
+                        <line x1="16" y1="0" x2="47" y2="0" stroke="#222" stroke-width="2" />
+                        <line x1="75" y1="-32" x2="75" y2="-47" stroke="#222" stroke-width="2" />
+                        <text x="75" y="-54" text-anchor="middle" font-size="14" font-weight="bold">OH</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">p-フェニルアゾフェノール</text>
+                    </symbol>
+
+                    <!-- シクロヘキサン: 二重結合なしの単純六角形 -->
+                    <symbol id="m-cyclohexane" overflow="visible">
+                        <rect x="-55" y="-55" width="110" height="130" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <polygon points="0,-40 34.64,-20 34.64,20 0,40 -34.64,20 -34.64,-20" fill="none" stroke="#222"
+                            stroke-width="2.5" />
+                        <text x="0" y="48" text-anchor="middle" font-size="11">シクロヘキサン</text>
+                    </symbol>
+
+                    <!-- クメンヒドロペルオキシド: 分岐構造で描画 -->
+                    <symbol id="m-cumene-hpo" overflow="visible">
+                        <rect x="-55" y="-105" width="110" height="185" fill="none" stroke="#ccc" stroke-width="1.5"
+                            rx="8" />
+                        <use href="#bv" x="-40" y="-40" width="80" height="80" />
+                        <!-- 環から中心Cへの結合 -->
+                        <line x1="0" y1="-40" x2="0" y2="-54" stroke="#222" stroke-width="2" />
+                        <!-- 分岐の中心 C -->
+                        <text x="0" y="-57" text-anchor="middle" font-size="12" font-weight="bold">C</text>
+                        <!-- OOH 上方向 -->
+                        <line x1="0" y1="-65" x2="0" y2="-75" stroke="#222" stroke-width="2" />
+                        <text x="0" y="-78" text-anchor="middle" font-size="12" font-weight="bold">OOH</text>
+                        <!-- 左上 H₃C -->
+                        <line x1="-6" y1="-62" x2="-16" y2="-72" stroke="#222" stroke-width="2" />
+                        <text x="-19" y="-69" text-anchor="end" font-size="12" font-weight="bold">H₃C</text>
+                        <!-- 右上 CH₃ -->
+                        <line x1="6" y1="-62" x2="16" y2="-72" stroke="#222" stroke-width="2" />
+                        <text x="19" y="-69" text-anchor="start" font-size="12" font-weight="bold">CH₃</text>
+                        <text x="0" y="48" text-anchor="middle" font-size="11">クメンヒドロ</text>
+                        <text x="0" y="59" text-anchor="middle" font-size="11">ペルオキシド</text>
+                    </symbol>
+                </defs>
+
+                <!--
+          化合物配置
+          cx = 80+col*185, cy = 90+row*175
+          Row0(cy=90):  クメン(col=3→cx=635)
+          Row1(cy=265): ニトロBz(1→265), ベンゼン(3→635), クロロBz(4→820), フェノール(5→1005), ピクリン酸(6→1190)
+          Row2(cy=440): アセトアニリド(0→80), アニリン(1→265), スルホン酸(3→635), フェノキシド(5→1005)
+          Row3(cy=615): ジアゾニウム(1→265), フェニルアゾフェノール(3→635), サリチル酸Na(5→1005)
+          Row4(cy=790): サリチル酸Me(4→820), サリチル酸(5→1005), アセチルサリチル酸(6→1190)
+        -->
+
+                <!-- Row0 -->
+                <use href="#m-cumene" x="635" y="50" />
+                <use href="#m-cyclohexane" x="265" y="50" />
+                <use href="#m-cumene-hpo" x="850" y="50" />
+
+                <!-- Row1 -->
+                <use href="#m-nitro" x="265" y="220" />
+                <use href="#m-bz" x="635" y="220" />
+                <use href="#m-chloro" x="820" y="220" />
+                <use href="#m-phenol" x="1005" y="220" />
+                <use href="#m-picric" x="1240" y="220" />
+
+                <!-- Row2 -->
+                <use href="#m-acetanilide" x="80" y="410" />
+                <use href="#m-aniline" x="265" y="410" />
+                <use href="#m-sulfonic" x="635" y="410" />
+                <use href="#m-phenoxide" x="1005" y="410" />
+
+                <!-- Row3 -->
+                <use href="#m-diazonium" x="265" y="620" />
+                <use href="#m-azo" x="685" y="620" />
+                <use href="#m-salicylate-na" x="1005" y="620" />
+
+                <!-- Row4 -->
+                <use href="#m-salicylic-me" x="720" y="840" />
+                <use href="#m-salicylic" x="1005" y="840" />
+                <use href="#m-aspirin" x="1240" y="840" />
+
+
+                <!--
+          矢印（コリドー内 厳密配置）
+          垂直: 始点=cy_from+60, 終点=cy_to-80, コリドー=35px
+          垂直: 始点=cy_from+63, 終点=cy_to-63, コリドー=35px (大箱は+/-88)
+          水平: 始点=cx_from+65, 終点=cx_to-65, コリドー=55px
+          テキスト: 垂直→右(x+14), 水平→上(dy-10)
+          分岐ルール: 分岐の逆側にラベルを配置
+        -->
+
+                <!-- ベンゼン(635,220)→クメン(635,50): ↑上 -->
+                <path d="M635,157 L635,128" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="645" y="146" text-anchor="start" font-size="11" font-weight="bold">CH₃CH=CH₂</text>
+
+                <!-- ベンゼン(635,220)→ニトロベンゼン(265,220): ←左 -->
+                <path d="M572,220 L328,220" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <!-- ※上にシクロヘキサン分岐があるためラベルは下側(分岐の逆側)に配置 -->
+                <text x="450" y="235" text-anchor="middle" font-size="11" font-weight="bold">HNO₃/H₂SO₄</text>
+                <text x="450" y="248" text-anchor="middle" font-size="11" font-weight="bold">(ニトロ化)</text>
+
+                <!-- ベンゼン(635,220)→クロロベンゼン(820,220): →右 -->
+                <path d="M698,220 L757,220" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="727" y="210" text-anchor="middle" font-size="11" font-weight="bold">Cl₂ (置換)</text>
+
+                <!-- ベンゼン(635,220)→スルホン酸(635,410): ↓下 -->
+                <path d="M635,298 L635,327" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="645" y="316" text-anchor="start" font-size="11" font-weight="bold">H₂SO₄ (スルホン化)</text>
+
+                <!-- クロロベンゼン(820,220)→フェノール(1005,220): →右 -->
+                <path d="M883,220 L942,220" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="912" y="210" text-anchor="middle" font-size="11" font-weight="bold">過熱水蒸気</text>
+
+                <!-- フェノール(1005,220)→ピクリン酸(1240,220): →右 -->
+                <path d="M1068,220 L1152,220" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="1110" y="210" text-anchor="middle" font-size="11" font-weight="bold">HNO₃/H₂SO₄</text>
+
+                <!-- フェノール(1005,220)→フェノキシド(1005,410): ↓下 -->
+                <path d="M995,298 L995,327" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="985" y="316" text-anchor="end" font-size="11" font-weight="bold">NaOH (中和)</text>
+                <path d="M1015,327 L1015,298" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="1025" y="316" text-anchor="start" font-size="11" font-weight="bold">H₂O/CO₂</text>
+
+                <!-- スルホン酸(635,410)→フェノキシド(1005,410): →右 -->
+                <path d="M698,410 L932,410" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="815" y="400" text-anchor="middle" font-size="11" font-weight="bold">NaOH (アルカリ融解)</text>
+
+                <!-- ニトロベンゼン(265,220)→アニリン(265,410): ↓下 -->
+                <path d="M265,298 L265,327" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="275" y="316" text-anchor="start" font-size="11" font-weight="bold">Sn/HCl (還元)</text>
+
+                <!-- アニリン(265,410)→アセトアニリド(80,410): ←左 -->
+                <path d="M202,410 L148,410" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="175" y="400" text-anchor="middle" font-size="11" font-weight="bold">(CH₃CO)₂O</text>
+
+                <!-- アニリン(265,410)→ジアゾニウム(265,620): ↓下 -->
+                <path d="M265,488 L265,537" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="275" y="516" text-anchor="start" font-size="11" font-weight="bold">HCl/NaNO₂ (ジアゾ化)</text>
+
+                <!-- ジアゾニウム(265,620)→p-フェニルアゾフェノール(685,620): →右 -->
+                <path d="M328,620 L542,620" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="435" y="610" text-anchor="middle" font-size="11" font-weight="bold">フェノール+NaOH (カップリング)</text>
+
+                <!-- フェノキシド(1005,410)→サリチル酸Na(1005,620): ↓下 -->
+                <path d="M1005,498 L1005,532" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="1015" y="518" text-anchor="start" font-size="11" font-weight="bold">CO₂ / 加圧加温</text>
+
+                <!-- サリチル酸Na(1005,620)→サリチル酸(1005,840): ↓下 -->
+                <path d="M1005,713 L1005,757" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="1015" y="738" text-anchor="start" font-size="11" font-weight="bold">H₂SO₄ (酸の遊離)</text>
+
+                <!-- サリチル酸(1005,840)→アセチルサリチル酸(1240,840): →右 -->
+                <path d="M1103,840 L1177,840" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="1140" y="830" text-anchor="middle" font-size="11" font-weight="bold">(CH₃CO)₂O</text>
+
+                <!-- サリチル酸(1005,840)→サリチル酸メチル(720,840): ←左 -->
+                <path d="M942,840 L858,840" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="900" y="830" text-anchor="middle" font-size="11" font-weight="bold">CH₃OH/H₂SO₄</text>
+
+                <!-- クメン(635,50)→クメンHPO(850,50): →右 -->
+                <path d="M698,50 L787,50" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="742" y="40" text-anchor="middle" font-size="11" font-weight="bold">空気酸化</text>
+
+                <!-- クメンHPO(850,50)→フェノール(1005,220): L字 -->
+                <path d="M913,50 L1005,50 L1005,137" stroke="#222" stroke-width="2" fill="none"
+                    marker-end="url(#arr)" />
+                <text x="1015" y="100" text-anchor="start" font-size="11" font-weight="bold">H₂SO₄分解</text>
+
+                <!-- ベンゼン(635,220)→シクロヘキサン(265,50): 分岐 -->
+                <path d="M492,220 L492,50 L328,50" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arr)" />
+                <text x="482" y="135" text-anchor="end" font-size="11" font-weight="bold">3H₂ (付加)</text>
+            </svg>
+        </div>
+
+        <footer class="ws-footer">
+            <div class="ws-id-box">組：_______ 番：_______ 氏名：__________________________________________</div>
+        </footer>
+    </section>
+</body>
+
+</html>
